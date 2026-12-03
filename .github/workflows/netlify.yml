@@ -1,0 +1,40 @@
+name: Deploy to Netlify
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to deploy"
+        type: string
+        default: main
+      production:
+        description: "Update the site?"
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Netlify CLI
+        run: npm install -g netlify-cli
+
+      - name: Deploy
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DIR: "."
+        run: |
+          FLAGS="--dir=$DIR --site=$NETLIFY_SITE_ID --auth=$NETLIFY_AUTH_TOKEN"
+          if [ "${{ inputs.production }}" = "true" ]; then
+            netlify deploy --prod $FLAGS
+          else
+            netlify deploy $FLAGS --alias="${{ inputs.branch }}"
+          fi

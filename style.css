@@ -23,6 +23,7 @@ body::before {
     left: 0;
     width: 100vw;
     height: 100vh;
+    background-color: rgba(0, 20, 0, 0.5);
     pointer-events: none;
     z-index: 0;
     animation: glitchBackground 0.15s infinite;

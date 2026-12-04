@@ -1,0 +1,12 @@
+# Scripts directory (contains cron job scripts with local config)
+scripts/
+
+# Hermes internal state (contains cron job configs and cache)
+.hermes/cache/
+.hermes/attachments/
+.hermes/images/
+.hermes/composer-pastes/
+
+# Local environment files
+.env
+.env.local

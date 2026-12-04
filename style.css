@@ -1,59 +1,41 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+:root {
+    --glitch-color: #0f0;
 }
 
 body {
-    background: #000;
+    margin: 0;
+    padding: 0;
+    background-color: #000;
+    color: var(--glitch-color);
     height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     overflow: hidden;
     font-family: 'Courier New', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.glitch-container {
-    position: relative;
-    animation: glitchFlicker 0.15s infinite;
-}
-
-.glitch-box {
-    background: #000;
-    border: 2px solid #0f0;
-    padding: 40px 60px;
-    position: relative;
-    z-index: 1;
-    animation: glitchJitter 0.3s infinite;
-}
-
-.glitch-title {
-    color: #0f0;
-    font-size: 2rem;
-    text-align: center;
-    text-shadow: 2px 0 #f00, -2px 0 #00f;
-    animation: glitchText 0.5s infinite;
-    margin-bottom: 20px;
-}
-
-.glitch-message {
-    color: #0f0;
-    font-size: 1rem;
-    text-align: center;
-    text-shadow: 1px 0 #f00, -1px 0 #00f;
-    animation: glitchMessage 0.7s infinite;
-    min-height: 3em;
+/* Glitch background layer */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 0;
+    animation: glitchBackground 0.15s infinite;
 }
 
 /* Scanlines overlay */
-.glitch-container::after {
+body::after {
     content: '';
-    position: absolute;
+    position: fixed;
     top: 0;
     left: 0;
-    right: 0;
-    bottom: 0;
+    width: 100vw;
+    height: 100vh;
     background: repeating-linear-gradient(
         0deg,
         rgba(0, 0, 0, 0.15),
@@ -62,38 +44,64 @@ body {
         transparent 2px
     );
     pointer-events: none;
-    z-index: 2;
+    z-index: 1;
 }
 
-/* RGB Split animation */
-@keyframes glitchFlicker {
-    0% { opacity: 1; }
-    20% { opacity: 0.8; }
-    40% { opacity: 1; }
-    60% { opacity: 0.9; }
-    80% { opacity: 1; }
-    100% { opacity: 1; }
+/* Static frame - no glitch effects */
+.glitch-container {
+    position: relative;
+    z-index: 10;
+    padding: 40px;
+    background: #000;
+    border: 2px solid var(--glitch-color);
+    box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
 }
 
-@keyframes glitchJitter {
-    0% { transform: translate(0, 0); }
-    25% { transform: translate(-2px, 1px); }
-    50% { transform: translate(1px, -1px); }
-    75% { transform: translate(-1px, -2px); }
-    100% { transform: translate(0, 0); }
+.glitch-title {
+    color: var(--glitch-color);
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 20px;
 }
 
-@keyframes glitchText {
-    0% { text-shadow: 2px 0 #f00, -2px 0 #00f; }
-    25% { text-shadow: -2px 0 #f00, 2px 0 #00f; }
-    50% { text-shadow: 1px 1px #f00, -1px -1px #00f; }
-    75% { text-shadow: -1px 2px #f00, 1px -2px #00f; }
-    100% { text-shadow: 2px 0 #f00, -2px 0 #00f; }
+.glitch-message {
+    color: var(--glitch-color);
+    font-size: 1rem;
+    text-align: center;
+    min-height: 3em;
 }
 
-@keyframes glitchMessage {
-    0% { text-shadow: 1px 0 #f00, -1px 0 #00f; }
-    33% { text-shadow: -1px 1px #f00, 1px -1px #00f; }
-    66% { text-shadow: 2px -1px #f00, -2px 1px #00f; }
-    100% { text-shadow: 1px 0 #f00, -1px 0 #00f; }
+/* Background glitch animations */
+@keyframes glitchBackground {
+    0% {
+        transform: translate(0, 0);
+        filter: hue-rotate(0deg);
+    }
+    25% {
+        transform: translate(-2px, 1px);
+        filter: hue-rotate(90deg);
+    }
+    50% {
+        transform: translate(2px, -1px);
+        filter: hue-rotate(180deg);
+    }
+    75% {
+        transform: translate(-1px, -2px);
+        filter: hue-rotate(270deg);
+    }
+    100% {
+        transform: translate(0, 0);
+        filter: hue-rotate(360deg);
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    body::before {
+        animation: none;
+    }
+    
+    .glitch-container {
+        box-shadow: none;
+    }
 }

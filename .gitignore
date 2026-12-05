@@ -1,5 +1,5 @@
-# Scripts directory (contains cron job scripts with local config)
-scripts/
+# Scripts directory - exception for cron job scripts
+!scripts/process-issues.sh
 
 # Hermes internal state (contains cron job configs and cache)
 .hermes/cache/

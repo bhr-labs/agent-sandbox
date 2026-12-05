@@ -93,9 +93,6 @@ while IFS= read -r REPO; do
             # Assign to agent-bhr (if not already assigned)
             gh issue edit "$NUM" --add-assignee "$ASSIGNEE" --repo "$REPO" 2>/dev/null || true
             
-            # Request review from reviewer
-            gh pr create --repo "$REPO" --reviewer "$REVIEWER" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "archie/issue-$NUM" 2>/dev/null || echo "  PR creation failed"
-            
             # Create branch and commit
             BRANCH="archie/issue-$NUM"
             git -C "$REPO_DIR" checkout -b "$BRANCH" 2>/dev/null || git -C "$REPO_DIR" checkout "$BRANCH"
@@ -109,6 +106,10 @@ while IFS= read -r REPO; do
             
             # Push branch
             git -C "$REPO_DIR" push origin "$BRANCH" 2>/dev/null || true
+            
+            # Request review from reviewer
+            PR_URL=$(gh pr create --repo "$REPO" --reviewer "$REVIEWER" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" 2>/dev/null | grep -o 'https://github.com/[^ ]*' || echo "PR creation failed")
+            echo "  PR created: $PR_URL"
             
             echo "  Done: Branch created, PR requested review from $REVIEWER"
         fi

@@ -8,14 +8,6 @@ ORG="bhr-labs"
 ASSIGNEE="agent-bhr"
 BASE_DIR="/tmp/agent-sandbox"
 
-# Check if GitHub token is available
-if [ -z "${GITHUB_TOKEN:-}" ]; then
-    echo "ERROR: GITHUB_TOKEN environment variable not set"
-    exit 1
-fi
-
-export GH_TOKEN="$GITHUB_TOKEN"
-
 echo "=== BHR-LABS ISSUE PROCESSOR ==="
 echo "ORG: $ORG"
 echo "ASSIGNEE: $ASSIGNEE"
@@ -39,7 +31,7 @@ SKIPPED=0
 while IFS= read -r REPO; do
     [ -z "$REPO" ] && continue
     
-    # Clone or fetch the repo in /tmp/agent-sandbox
+    # Clone or fetch the repo
     REPO_DIR="$BASE_DIR/$(echo "$REPO" | cut -d'/' -f2)"
     
     if [ ! -d "$REPO_DIR/.git" ]; then

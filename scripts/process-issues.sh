@@ -57,7 +57,7 @@ while IFS= read -r REPO; do
         [ -z "$NUM" ] && continue
         
         # Get full issue details
-        ISSUE_JSON=$(gh issue view "$NUM" --json title,author,author.login 2>/dev/null)
+        ISSUE_JSON=$(gh issue view "$NUM" --json title,author 2>/dev/null)
         TITLE=$(echo "$ISSUE_JSON" | jq -r '.title')
         AUTHOR=$(echo "$ISSUE_JSON" | jq -r '.author.login')
         

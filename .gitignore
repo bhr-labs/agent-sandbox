@@ -1,4 +1,6 @@
-# Scripts directory - exception for cron job scripts
+# Scripts directory - only allow process-issues.sh for cron jobs
+!scripts/
+scripts/*
 !scripts/process-issues.sh
 
 # Hermes internal state (contains cron job configs and cache)

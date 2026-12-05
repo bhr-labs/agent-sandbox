@@ -45,8 +45,8 @@ while IFS= read -r REPO; do
         git -C "$REPO_DIR" fetch origin 2>/dev/null || true
     fi
     
-    # Find open issues assigned to agent-bhr (not authored by agent-bhr)
-    ISSUES=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json number,title,body,author --jq '.[] | select(.author.login != .assignees[].login)' 2>/dev/null || true)
+    # Find open issues assigned to agent-bhr
+    ISSUES=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json '{issues: .}' 2>/dev/null | jq -r '.issues[]' || true)
     
     if [ -z "$ISSUES" ]; then
         echo "  No issues assigned to $ASSIGNEE"
@@ -104,7 +104,7 @@ while IFS= read -r REPO; do
             PR_URL=$(gh pr create --repo "$REPO" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" --json url --jq '.url' 2>/dev/null || echo "PR creation failed")
             echo "  PR created: $PR_URL"
         fi
-    done <<< "$(echo "$ISSUES" | jq -c '.')"
+    done <<< "$ISSUES"
     
 done <<< "$REPOS"
 

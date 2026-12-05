@@ -102,7 +102,7 @@ while IFS= read -r REPO; do
             git -C "$REPO_DIR" push origin "$BRANCH" 2>/dev/null || true
             
             # Create PR
-            PR_URL=$(gh pr create --repo "$REPO" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" --json url --jq '.url' 2>/dev/null || echo "PR creation failed")
+            PR_URL=$(gh pr create --repo "$REPO" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" 2>/dev/null | grep -o 'https://github.com/[^ ]*' || echo "PR creation failed")
             echo "  PR created: $PR_URL"
         fi
     done <<< "$ISSUE_IDS"

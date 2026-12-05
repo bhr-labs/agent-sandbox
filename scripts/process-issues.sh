@@ -45,10 +45,17 @@ while IFS= read -r REPO; do
         git -C "$REPO_DIR" fetch origin 2>/dev/null || true
     fi
     
-    # Find open issues assigned to agent-bhr, with author login
-    ISSUES=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json '[].{number: .number, title: .title, author: .author.login}' 2>/dev/null)
+    # Find open issues assigned to agent-bhr
+    ISSUES=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json '[].{number: .number, title: .title, author_login: .author.login}' 2>/dev/null || echo "[]")
     
-    if [ -z "$ISSUES" ]; then
+    if [ "$ISSUES" = "[]" ] || [ -z "$ISSUES" ]; then
+        echo "  No issues assigned to $ASSIGNEE"
+        continue
+    fi
+    
+    # Count issues
+    ISSUE_COUNT=$(echo "$ISSUES" | jq 'length')
+    if [ "$ISSUE_COUNT" -eq 0 ]; then
         echo "  No issues assigned to $ASSIGNEE"
         continue
     fi
@@ -58,7 +65,7 @@ while IFS= read -r REPO; do
         
         NUM=$(echo "$ISSUE" | jq -r '.number')
         TITLE=$(echo "$ISSUE" | jq -r '.title')
-        AUTHOR=$(echo "$ISSUE" | jq -r '.author')
+        AUTHOR=$(echo "$ISSUE" | jq -r '.author_login')
         
         # Skip if author is the bot itself
         if [ "$AUTHOR" = "$ASSIGNEE" ]; then

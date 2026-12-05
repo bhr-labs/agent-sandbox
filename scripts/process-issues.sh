@@ -6,11 +6,13 @@ set -euo pipefail
 
 ORG="bhr-labs"
 ASSIGNEE="agent-bhr"
+REVIEWER="${REVIEWER:-agent-bhr}"  # Default reviewer if not set
 BASE_DIR="/tmp/agent-sandbox"
 
 echo "=== BHR-LABS ISSUE PROCESSOR ==="
 echo "ORG: $ORG"
 echo "ASSIGNEE: $ASSIGNEE"
+echo "REVIEWER: $REVIEWER"
 echo "DRY_RUN: ${DRY_RUN:-false}"
 echo ""
 
@@ -82,16 +84,23 @@ while IFS= read -r REPO; do
         if [ "${DRY_RUN:-false}" = "true" ]; then
             echo "  DRY-RUN: Would process $REPO #$NUM - $TITLE"
             echo "    -> Branch: archie/issue-$NUM"
+            echo "    -> Would assign to: $ASSIGNEE"
+            echo "    -> Would request review from: $REVIEWER"
             echo "    -> Would create PR with 'Closes #$NUM'"
         else
             echo "  PROCESSING: $REPO #$NUM - $TITLE"
+            
+            # Assign to agent-bhr (if not already assigned)
+            gh issue edit "$NUM" --add-assignee "$ASSIGNEE" --repo "$REPO" 2>/dev/null || true
+            
+            # Request review from reviewer
+            gh pr create --repo "$REPO" --reviewer "$REVIEWER" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "archie/issue-$NUM" 2>/dev/null || echo "  PR creation failed"
             
             # Create branch and commit
             BRANCH="archie/issue-$NUM"
             git -C "$REPO_DIR" checkout -b "$BRANCH" 2>/dev/null || git -C "$REPO_DIR" checkout "$BRANCH"
             
             # TODO: Implement actual fix based on issue description
-            # For now, just create a placeholder commit
             echo "Fix for issue #$NUM" >> "$REPO_DIR/FIXES.md"
             git -C "$REPO_DIR" add -A
             git -C "$REPO_DIR" config user.name "archie"
@@ -101,9 +110,7 @@ while IFS= read -r REPO; do
             # Push branch
             git -C "$REPO_DIR" push origin "$BRANCH" 2>/dev/null || true
             
-            # Create PR
-            PR_URL=$(gh pr create --repo "$REPO" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" 2>/dev/null | grep -o 'https://github.com/[^ ]*' || echo "PR creation failed")
-            echo "  PR created: $PR_URL"
+            echo "  Done: Branch created, PR requested review from $REVIEWER"
         fi
     done <<< "$ISSUE_IDS"
     

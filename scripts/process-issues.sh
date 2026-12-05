@@ -46,26 +46,20 @@ while IFS= read -r REPO; do
     fi
     
     # Find open issues assigned to agent-bhr
-    ISSUES=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json '[].{number: .number, title: .title, author_login: .author.login}' 2>/dev/null || echo "[]")
+    ISSUE_IDS=$(gh issue list --repo "$REPO" --state open --assignee "$ASSIGNEE" --json number --jq '.[].number' 2>/dev/null)
     
-    if [ "$ISSUES" = "[]" ] || [ -z "$ISSUES" ]; then
+    if [ -z "$ISSUE_IDS" ]; then
         echo "  No issues assigned to $ASSIGNEE"
         continue
     fi
     
-    # Count issues
-    ISSUE_COUNT=$(echo "$ISSUES" | jq 'length')
-    if [ "$ISSUE_COUNT" -eq 0 ]; then
-        echo "  No issues assigned to $ASSIGNEE"
-        continue
-    fi
-    
-    while IFS= read -r ISSUE; do
-        [ -z "$ISSUE" ] && continue
+    while IFS= read -r NUM; do
+        [ -z "$NUM" ] && continue
         
-        NUM=$(echo "$ISSUE" | jq -r '.number')
-        TITLE=$(echo "$ISSUE" | jq -r '.title')
-        AUTHOR=$(echo "$ISSUE" | jq -r '.author_login')
+        # Get full issue details
+        ISSUE_JSON=$(gh issue view "$NUM" --json title,author,author.login 2>/dev/null)
+        TITLE=$(echo "$ISSUE_JSON" | jq -r '.title')
+        AUTHOR=$(echo "$ISSUE_JSON" | jq -r '.author.login')
         
         # Skip if author is the bot itself
         if [ "$AUTHOR" = "$ASSIGNEE" ]; then
@@ -111,7 +105,7 @@ while IFS= read -r REPO; do
             PR_URL=$(gh pr create --repo "$REPO" --title "Closes #$NUM" --body "Closes #$NUM from agent-sandbox fix" --head "$BRANCH" --json url --jq '.url' 2>/dev/null || echo "PR creation failed")
             echo "  PR created: $PR_URL"
         fi
-    done <<< "$(echo "$ISSUES" | jq -c '.[]')"
+    done <<< "$ISSUE_IDS"
     
 done <<< "$REPOS"
 

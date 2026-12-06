@@ -19,3 +19,5 @@ A simple one-page website with a glitch aesthetic that shows a rotating fun fact
 - index.html — structure
 - style.css — glitch animations and styling
 - script.js — rotating fun facts
+
+## Hello world

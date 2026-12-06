@@ -1,5 +1,6 @@
 # Archie of the Day
 
+Hello world
 A simple one-page website with a glitch aesthetic that shows a rotating fun fact about local AI.
 
 ## Features
